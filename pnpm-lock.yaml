@@ -182,8 +182,8 @@ importers:
         specifier: ^8.23.1
         version: 8.23.1
       awilix:
-        specifier: ^13.0.5
-        version: 13.0.5
+        specifier: ^14.0.1
+        version: 14.0.1
       better-sqlite3:
         specifier: ^13.2.0
         version: 13.2.0
@@ -2148,8 +2148,8 @@ packages:
     peerDependencies:
       postcss: ^8.1.0
 
-  awilix@13.0.5:
-    resolution: {integrity: sha512-ORtca6suBdYA1FyTzqHEZDvEuUwo3lPDDBRm7GrzHgi6STESzJKdBtpqfTzObdMj1NGQUWX6k26E3EbQaGJX5Q==}
+  awilix@14.0.1:
+    resolution: {integrity: sha512-aqAc8megBo21HXsvKNuho6i42k0JpmSO3I1A56Se5mv0QG8Yeu6L3FY7tSDDJnS/8q9d63nEF4U58LjIdDyekg==}
     engines: {node: '>=20.0.0'}
 
   b4a@1.9.0:
@@ -6939,7 +6939,7 @@ snapshots:
       postcss: 8.5.33
       postcss-value-parser: 4.2.0
 
-  awilix@13.0.5:
+  awilix@14.0.1:
     dependencies:
       fast-glob: 3.3.3
 
