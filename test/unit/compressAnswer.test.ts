@@ -85,6 +85,16 @@ describe("isExcludedFromCompression", () => {
 		expect(isExcludedFromCompression(path, ["/account"])).toBe(expected);
 	});
 
+	it.each([/^\/search$/, /^\/Search$/, /^\/search$/i, /^\/search$/gy])(
+		"ignores case for the RegExp %s, as the router does",
+		(entry) => {
+			for (const path of ["/search", "/Search", "/SEARCH", "/search/"]) {
+				expect(isExcludedFromCompression(path, [entry])).toBe(true);
+			}
+			expect(isExcludedFromCompression("/research", [entry])).toBe(false);
+		},
+	);
+
 	it("tests a RegExp against the path without the base path, each time from the start", () => {
 		const exclude = [/^\/reports\/\d+$/g];
 		for (let call = 0; call < 3; call++) {

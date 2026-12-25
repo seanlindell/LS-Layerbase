@@ -7,7 +7,9 @@ import { isProtectedPath, normalizeAuthPath } from "./authRules";
 export interface CompressionOptions {
 	/**
 	 * Paths that are never compressed. A string leaves out that path and everything
-	 * under it, without regard to case. A `RegExp` is tested against the path.
+	 * under it. A `RegExp` is tested against the path, and must cover the
+	 * `/_payload.json` under a page itself. Both ignore case, also without the `i`
+	 * flag, because the router gives the same page for `/search` and `/Search`.
 	 */
 	exclude?: readonly (string | RegExp)[];
 	/** Bodies smaller than this many bytes are sent as they are. The default is 1024. */
@@ -67,10 +69,8 @@ export function isExcludedFromCompression(
 	return exclude.some((entry) => {
 		if (typeof entry === "string") return isProtectedPath(path, [`${entry.replace(/\/+$/, "")}/`]);
 
-		// A RegExp with the `g` or `y` flag remembers where its last match ended.
-		entry.lastIndex = 0;
-
-		return entry.test(path);
+		// A new RegExp each time: one with the `g` or `y` flag remembers where its last match ended.
+		return new RegExp(entry.source, entry.ignoreCase ? entry.flags : `${entry.flags}i`).test(path);
 	});
 }
 

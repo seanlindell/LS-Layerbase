@@ -574,10 +574,10 @@ export default defineCompressionPlugin();
 
 Name the file so that it sorts last. A plugin that changes the body in `beforeResponse` must run before it.
 
-| Option     | Default | Meaning                                                                                                                                                                                                           |
-| ---------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `exclude`  | `[]`    | Paths that are never compressed. A string leaves out that path and everything under it, so `"/account"` also covers `/account/_payload.json`. A `RegExp` is tested against the path, without the app's base path. |
-| `minBytes` | `1024`  | Smaller bodies are sent as they are.                                                                                                                                                                              |
+| Option     | Default | Meaning                                                                                                                                                                                                                                                                                    |
+| ---------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `exclude`  | `[]`    | Paths that are never compressed. A string leaves out that path and everything under it, so `"/account"` also covers `/account/_payload.json`. A `RegExp` is tested against the path, without the app's base path; let it cover `/_payload.json` too. Both ignore case, as the router does. |
+| `minBytes` | `1024`  | Smaller bodies are sent as they are.                                                                                                                                                                                                                                                       |
 
 - **What it compresses:** a finished body with a text, JSON, XML or JavaScript type: a rendered page, a string, a value that is sent as JSON, or bytes with such a type. The client's `Accept-Encoding` decides, `q` values included; brotli wins a tie.
 - **What it never touches:** a stream (`sendStream`, `createEventStream`, a returned stream or `Response`), bytes without a type, a `HEAD` answer, an answer to a `Range` request, a 204, 206 or 304, an answer that has a `Content-Encoding` already, and `Cache-Control: no-transform`. The error answers of Nuxt do not pass through it either.
@@ -594,7 +594,7 @@ Leave such a page out in one of two ways:
 
 ```ts
 // server/plugins/99.compression.ts
-export default defineCompressionPlugin({ exclude: ["/account", /^\/search$/] });
+export default defineCompressionPlugin({ exclude: ["/account", /^\/reports\/\d+(\/|$)/] });
 ```
 
 ```ts
