@@ -8,6 +8,12 @@ export default defineNuxtConfig({
 	// files as if they were app code.
 	srcDir: "app/",
 
+	nitro: {
+		// Writes a brotli and a gzip copy next to each built script and stylesheet, once
+		// and at build time. The server then sends the copy that the client accepts.
+		compressPublicAssets: true,
+	},
+
 	runtimeConfig: {
 		layerbase: {
 			/**

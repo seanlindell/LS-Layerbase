@@ -13,6 +13,8 @@ How to read a version `X.Y.Z`:
 ### Added
 
 - **`read<T>(url, options)`** in `useApi()`: the counterpart of `run` for a route that answers with a view (`defineApiHandler`) rather than an `ActionResult`. It resolves to `{ Success: true, ResponseObject }` with the body, and on failure to the same `ApiFailure`, notification, `pending`, `silent` and `errorTitle` as `run`. Before, `run` on such a route failed with "The server sent an answer that could not be read." (#22)
+- **Built assets are sent compressed:** the layer sets `nitro.compressPublicAssets`, so an app that extends it sends its scripts, stylesheets and other text files from `public/` as brotli or gzip, without a change of its own. The copies are made at build time and make the build output larger. An app turns it off with `nitro: { compressPublicAssets: false }`.
+- **`defineCompressionPlugin(options?)`**: an opt-in Nitro plugin that compresses HTML and JSON answers with brotli or gzip. It leaves alone streams, `HEAD`, `Range` and 206 answers, small bodies, types that are compressed already, and answers with a `Content-Encoding` or `Cache-Control: no-transform`. An app that does not call it answers as before. Read [when not to use it](README.md#when-not-to-use-it) first.
 
 ### Changed
 
