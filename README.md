@@ -17,6 +17,7 @@ A [Nuxt layer](https://nuxt.com/docs/getting-started/layers) with the plumbing t
 | Migrations on boot | Apply Drizzle migrations at startup and expose a readiness flag                                 | #5    |
 | Health check       | A public `/api/health` route backed by readiness and a database ping                            | #6    |
 | DI container       | An awilix container plugin and typed `resolve` helper                                           | #7    |
+| Compression        | Smaller scripts and stylesheets, without a setting in the app                                   |       |
 | Releases           | Versioning, changelog and how apps stay up to date                                              | #8    |
 
 ## Principles
@@ -541,6 +542,26 @@ Each bad key gets the same 401, so a caller cannot find out which keys exist. Th
 
 - `onAudit(entry)` on the service: called when a key is used, refused, created or revoked, with the key's id, the method and the path. An entry never holds a key or a secret.
 - `rateLimit(key, event)` on the middleware: return `{ allowed: false, retryAfterSeconds }` to answer 429. The layer has no limiter of its own.
+
+## Compression
+
+A Nuxt server sends everything uncompressed unless something is set for it.
+
+### Scripts and stylesheets
+
+Nothing to do. The layer sets `nitro.compressPublicAssets`, so `nuxt build` writes a brotli and a gzip copy next to each text file of 1 kB or more in the build output, and the server sends the copy that the client accepts. This costs nothing per request. It makes the build output larger: the copies come on top of the files.
+
+Browsers accept brotli only over HTTPS and on `localhost`. Over plain HTTP they get gzip.
+
+To turn it off, for example because a proxy or CDN serves the files:
+
+```ts
+// nuxt.config.ts
+export default defineNuxtConfig({
+	extends: ["ls-layerbase"],
+	nitro: { compressPublicAssets: false },
+});
+```
 
 ## Development
 
