@@ -28,6 +28,9 @@ describe("built assets", async () => {
 		expect(answer.headers["content-encoding"]).toBe(encoding);
 		expect(answer.headers.vary).toMatch(/accept-encoding/i);
 		expect(answer.headers["content-type"]).toBe(plain.headers["content-type"]);
+		// A strong ETag of its own: this is a file from the build, and not an answer that
+		// a plugin compressed. That would have the ETag of the plain file, made weak.
+		expect(answer.headers.etag).toMatch(/^"/);
 		expect(answer.headers.etag).not.toBe(plain.headers.etag);
 		expect(answer.bytes.length).toBeLessThan(plain.bytes.length / 2);
 		expect(answer.text).toBe(plain.text);
