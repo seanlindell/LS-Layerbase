@@ -109,6 +109,28 @@ function addVary(response: ServerResponse): void {
 	response.setHeader("Vary", vary ? `${vary}, Accept-Encoding` : "Accept-Encoding");
 }
 
+/** The compressed bytes, or null when zlib fails, for example without memory. The plain answer is still good then. */
+async function compress(
+	data: string | Uint8Array,
+	encoding: "br" | "gzip",
+	size: number,
+): Promise<Buffer | null> {
+	try {
+		if (encoding === "gzip") return await toGzip(data);
+
+		return await toBrotli(data, {
+			params: {
+				// Level 4 is about as fast as gzip and smaller. The default, 11, is for files made once.
+				[constants.BROTLI_PARAM_QUALITY]: 4,
+				[constants.BROTLI_PARAM_MODE]: constants.BROTLI_MODE_TEXT,
+				[constants.BROTLI_PARAM_SIZE_HINT]: size,
+			},
+		});
+	} catch {
+		return null;
+	}
+}
+
 /**
  * Compresses one answer, when that is safe and worth it. It changes `answer.body`
  * and the headers together and only at the end, so that an answer that fails to
@@ -148,18 +170,8 @@ export async function compressAnswer(
 	const encoding = pickContentEncoding(req.headers["accept-encoding"]?.toString());
 	if (encoding === null) return;
 
-	const compressed =
-		encoding === "br"
-			? await toBrotli(body.data, {
-					params: {
-						// Level 4 is about as fast as gzip and smaller. The default, 11, is for files made once.
-						[constants.BROTLI_PARAM_QUALITY]: 4,
-						[constants.BROTLI_PARAM_MODE]: constants.BROTLI_MODE_TEXT,
-						[constants.BROTLI_PARAM_SIZE_HINT]: size,
-					},
-				})
-			: await toGzip(body.data);
-	if (compressed.length >= size || res.headersSent) return;
+	const compressed = await compress(body.data, encoding, size);
+	if (compressed === null || compressed.length >= size || res.headersSent) return;
 
 	answer.body = compressed;
 	res.setHeader("Content-Encoding", encoding);
