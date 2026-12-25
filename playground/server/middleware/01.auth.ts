@@ -5,6 +5,7 @@ export default defineAuthMiddleware<PlaygroundUser>({
 	session: (event) => readPlaygroundSession(event),
 	rules: [
 		{ path: "/api/ping", public: true },
+		{ path: /^\/api\/compression\//, public: true },
 		{ path: "/api/migrations", public: true },
 		{ path: "/api/request-id", public: true },
 		{ path: "/api/session", public: true },
