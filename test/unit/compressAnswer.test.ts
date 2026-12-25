@@ -59,6 +59,8 @@ describe("pickContentEncoding", () => {
 		["gzip, *;q=0", "gzip"],
 		["identity, gzip;q=0.5", null],
 		["identity;q=0.5, gzip", "gzip"],
+		["*, br;q=0.5, gzip;q=0.5", null],
+		["*, br;q=0.5, gzip;q=0.5, identity;q=0", "br"],
 		["br;q=high, gzip;q=2", null],
 		["br;q=", null],
 		["deflate, zstd", null],

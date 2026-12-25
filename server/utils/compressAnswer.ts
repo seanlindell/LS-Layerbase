@@ -52,7 +52,7 @@ export function pickContentEncoding(header: string | undefined): "br" | "gzip" |
 	const best = weightOf("br") >= weightOf("gzip") ? "br" : "gzip";
 	const weight = weightOf(best);
 
-	return weight > 0 && weight >= (weights.get("identity") ?? 0) ? best : null;
+	return weight > 0 && weight >= weightOf("identity") ? best : null;
 }
 
 /** True when the app left this path out. A path that cannot be decoded is left out too. */
