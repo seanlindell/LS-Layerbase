@@ -582,13 +582,13 @@ Name the file so that it sorts last. A plugin that changes the body in `beforeRe
 - **What it compresses:** a finished body with a text, JSON, XML or JavaScript type: a rendered page, a string, a value that is sent as JSON, or bytes with such a type. The client's `Accept-Encoding` decides, `q` values included; brotli wins a tie.
 - **What it never touches:** a stream (`sendStream`, `createEventStream`, a returned stream or `Response`), bytes without a type, a `HEAD` answer, an answer to a `Range` request, a 204, 206 or 304, an answer that has a `Content-Encoding` already, and `Cache-Control: no-transform`. The error answers of Nuxt do not pass through it either.
 - **`Vary: Accept-Encoding`** is on each answer that it could compress, also when this client gets the plain one.
-- **ETags:** a strong ETag becomes weak (`"v1"` becomes `W/"v1"`) on a compressed answer, because the bytes differ. A handler that compares `If-None-Match` with its own strong ETag must ignore the `W/`, as HTTP asks for that header. Without that it sends the whole answer instead of a 304.
+- **ETags:** a strong ETag becomes weak (`"v1"` becomes `W/"v1"`) on a compressed answer, because the bytes differ. A handler that compares `If-None-Match` with its own strong ETag must ignore the `W/`, as HTTP asks for that header. Without that it sends the whole answer instead of a 304. h3's `handleCacheHeaders` and Nitro's cached handlers compare exactly, so give them a weak ETag from the start. The one that Nitro makes itself is weak already.
 - **It does not block other requests:** the work happens in Node's thread pool.
 
 #### When not to use it
 
 - **Behind a proxy that compresses already**, for example Caddy with `encode`. The bytes on the wire stay the same, and the app does the work instead of the proxy.
-- **For an answer that has a secret next to text that a visitor controls.** Someone who can make a person's browser send requests, and who can see the size of the encrypted answers, can then guess the secret piece by piece: a guess that matches makes the answer smaller. This attack is called [BREACH](https://www.breachattack.com/). A CSRF token or an API key on a page that also shows the search term from the address is the usual case. A session cookie is not at risk, because it is in the headers. The same is true for a proxy that compresses.
+- **For an answer that has private data next to text that someone else controls.** Someone who can make a person's browser send requests, and who can see the size of the encrypted answers, can then guess the private data piece by piece: a guess that matches makes the answer smaller. This attack is called [BREACH](https://www.breachattack.com/). The usual case is a page for a signed-in person that also shows something from the address, such as a search term. All private data in that answer is at risk, not only tokens and keys. The session cookie itself is not, because it is in the headers. The same is true for a proxy that compresses.
 
 Leave such a page out in one of two ways:
 
